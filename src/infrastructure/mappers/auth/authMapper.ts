@@ -4,7 +4,7 @@ import type { AuthResponseDto } from "../../dtos/AuthResponseDto";
 export class AuthResponseFormatError extends Error {
   constructor() {
     super(
-      "The login API returned an unexpected response. Expected accessToken and user (id, name, email).",
+      "The login API returned an unexpected response.",
     );
     this.name = "AuthResponseFormatError";
   }
@@ -15,11 +15,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function mapAuthResponse(response: unknown): AuthSession {
-  if (!isRecord(response) || !isRecord(response.user)) {
+  if (!isRecord(response)) {
     throw new AuthResponseFormatError();
   }
 
-  const { accessToken, user } = response;
+  if ("success" in response && (response.success !== true || !isRecord(response.data))) {
+    throw new AuthResponseFormatError();
+  }
+
+  const data = response.success === true && isRecord(response.data)
+    ? response.data
+    : response;
+  const accessToken = data.accessToken ?? data.token;
+  const user = isRecord(data.user)
+    ? data.user
+    : { id: data.userId, name: data.fullName, email: data.email };
 
   if (
     typeof accessToken !== "string" ||

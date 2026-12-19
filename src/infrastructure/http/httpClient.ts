@@ -14,6 +14,15 @@ function getErrorMessage(body: unknown): string | undefined {
     return undefined;
   }
 
+  if (Array.isArray(body.errors)) {
+    const error = body.errors.find(
+      (value: unknown) => typeof value === "string" && value.trim().length > 0,
+    );
+    if (typeof error === "string") {
+      return error;
+    }
+  }
+
   for (const key of ["message", "detail", "title"]) {
     const value = body[key];
     if (typeof value === "string" && value.trim().length > 0) {
