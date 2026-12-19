@@ -1,30 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction } from "./actions";
 
 const initialState = { error: null };
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
 
   return (
     <form action={formAction} className="mt-8 space-y-5">
+      {next === "account" && <input type="hidden" name="next" value="account" />}
       <div>
         <label
-          htmlFor="email"
+          htmlFor="identifier"
           className="mb-2 block text-sm font-medium text-slate-700"
         >
-          Email
+          Email or username
         </label>
         <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
+          id="identifier"
+          name="identifier"
+          type="text"
+          autoComplete="username"
           required
           className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
-          placeholder="you@example.com"
+          placeholder="you@example.com or username"
         />
       </div>
 
@@ -55,10 +57,16 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-slate-950 px-4 py-3.5 font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Signing in..." : "Sign in"}
       </button>
+      <p className="text-center text-sm text-slate-500">
+        New to MarketHub?{" "}
+        <Link href={next === "account" ? "/register?next=account" : "/register"} className="font-semibold text-orange-700 hover:text-orange-800">
+          Create an account
+        </Link>
+      </p>
     </form>
   );
 }

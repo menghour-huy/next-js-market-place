@@ -11,17 +11,17 @@ export class LoginValidationError extends Error {
 export class LoginUser {
   constructor(private readonly authRepository: AuthRepository) {}
 
-  async execute(email: string, password: string): Promise<AuthSession> {
-    const normalizedEmail = email.trim();
+  async execute(emailOrUsername: string, password: string): Promise<AuthSession> {
+    const identifier = emailOrUsername.trim();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      throw new LoginValidationError("Enter a valid email address.");
+    if (!identifier) {
+      throw new LoginValidationError("Enter your email address or username.");
     }
 
     if (password.length === 0) {
       throw new LoginValidationError("Enter your password.");
     }
 
-    return this.authRepository.login(normalizedEmail, password);
+    return this.authRepository.login(identifier, password);
   }
 }

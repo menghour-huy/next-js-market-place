@@ -35,8 +35,33 @@ function getErrorMessage(body: unknown): string | undefined {
 
 export async function postJson(
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | null>,
+  accessToken?: string,
 ): Promise<unknown> {
+  return requestJson(path, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+}
+
+export async function getJson(path: string, accessToken: string): Promise<unknown> {
+  return requestJson(path, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    cache: "no-store",
+  });
+}
+
+async function requestJson(path: string, options: RequestInit): Promise<unknown> {
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) {
     throw new ApiError("API_BASE_URL is not configured on the server.");
@@ -51,15 +76,7 @@ export async function postJson(
 
   let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(body),
-      cache: "no-store",
-    });
+    response = await fetch(url, options);
   } catch (error) {
     if (error instanceof TypeError) {
       console.error(`[httpClient] Request to ${url.origin} failed:`, error.cause ?? error);
@@ -90,7 +107,7 @@ export async function postJson(
   if (!response.ok) {
     throw new ApiError(
       getErrorMessage(responseBody) ??
-        `Login failed (HTTP ${response.status}). Check your credentials and try again.`,
+        `API request failed (HTTP ${response.status}).`,
       response.status,
     );
   }

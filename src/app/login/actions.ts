@@ -1,28 +1,26 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LoginValidationError } from "@/application/auth/LoginUser";
 import { container } from "@/di/container";
 import { ApiError } from "@/infrastructure/http/httpClient";
 import { AuthResponseFormatError } from "@/infrastructure/mappers/auth/authMapper";
+import { setSessionCookies } from "@/infrastructure/auth/session";
 
 export async function loginAction(
   _previousState: { error: string | null },
   formData: FormData,
 ): Promise<{ error: string | null }> {
-  const email = formData.get("email");
+  const identifier = formData.get("identifier");
   const password = formData.get("password");
 
-  if (typeof email !== "string" || typeof password !== "string") {
-    return { error: "Enter your email address and password." };
+  if (typeof identifier !== "string" || typeof password !== "string") {
+    return { error: "Enter your email or username and password." };
   }
 
-  let accessToken: string;
-
   try {
-    const session = await container.loginUser.execute(email, password);
-    accessToken = session.accessToken;
+    const session = await container.loginUser.execute(identifier, password);
+    await setSessionCookies(session);
   } catch (error) {
     if (error instanceof LoginValidationError || error instanceof ApiError) {
       return { error: error.message };
@@ -37,13 +35,5 @@ export async function loginAction(
     throw error;
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set("marketplace_access_token", accessToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
-
-  redirect("/");
+  redirect(formData.get("next") === "account" ? "/account" : "/");
 }

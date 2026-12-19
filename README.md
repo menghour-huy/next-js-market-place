@@ -2,17 +2,18 @@
 
 A marketplace frontend built with **Next.js**, **React**, and **TypeScript**. This project uses the Next.js App Router and is structured to keep authentication and API integration logic separate from the UI.
 
-> **Project status:** In development. The current implementation includes a marketplace landing page and a login flow integrated with the MarketPlace .NET API. Additional marketplace features should be treated as planned until implemented.
-
+> **Project status:** In development. The current implementation includes a marketplace landing page ld be treated as planned until implemented.
+and a login flow integrated with the MarketPlace .NET API. Additional marketplace features shou
 ## Overview
 
-This repository contains the web frontend for the MarketPlace platform. It is intended to provide a fast, search-friendly web experience and communicate with the backend API for authentication and future commerce features.
+This repository contains the web frontend for the MarketPlace platform. It is intended to provide a fast, seacrh-friendly web experience and communicate with the backend API for authentication and future commerce features.
 
 ### Current implementation
 
 - Next.js App Router application.
 - Marketplace landing page.
-- Login page and login form.
+- Login and registration pages with automatic sign-in after registration.
+- Signed-in navigation, logout, and a protected account page.
 - Server action for submitting login credentials.
 - Authentication application use case and domain contracts.
 - HTTP repository and shared HTTP client for backend communication.
@@ -96,6 +97,14 @@ Authentication response mapping
 
 This separation helps keep UI concerns, application behavior, domain contracts, and API communication maintainable as the project grows.
 
+### Sessions and protected pages
+
+The home page is public. After login, the access token is stored in an HTTP-only cookie and the navigation displays the user's name and a logout button. The `/account` page requires authentication and redirects visitors to login; after login they return to their account.
+
+On each authenticated page request, the server sends the token to the API's protected user-profile endpoint. The token subject is used only to select the profile: the API validates the token before the frontend treats the user as authenticated. Future protected pages and server actions must perform their own server-side authorization checks rather than relying on hidden UI. The API must also enforce ownership and permissions for its protected resources.
+
+Logging out asks the API to revoke the access token and, when available, the refresh token before clearing both HTTP-only cookies. If revocation fails, the user remains signed in and can retry. Expired or rejected tokens require a new login; automatic token refresh is not implemented. API connection and profile errors are surfaced rather than treated as a successful session.
+
 ## Getting started
 
 ### Prerequisites
@@ -136,9 +145,18 @@ Review `.env.local` and set the backend API values:
 ```dotenv
 API_BASE_URL=https://localhost:7149/
 API_LOGIN_PATH=/api/auth/login
+API_REGISTER_PATH=/api/auth/register
+API_LOGOUT_PATH=/api/auth/logout
 ```
 
-These values match the checked-in example configuration. Update the base URL and login path to match your backend environment. The local HTTPS API must be running and trusted by your development machine.
+These values match the checked-in example configuration. Update the base URL and authentication paths to match your backend environment. The local HTTPS API must be running and trusted by your development machine.
+
+If Node.js does not use your trusted local HTTPS certificate, start the development server with system CA support (on a Node.js version that supports it):
+
+```powershell
+$env:NODE_OPTIONS="--use-system-ca"
+npm run dev
+```
 
 > Do not commit `.env.local`, credentials, access tokens, or production secrets to source control.
 
@@ -169,6 +187,7 @@ The production server uses the environment configuration appropriate to your dep
 | `npm run build` | Create a production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
+| `npm run test:auth` | Test protected account access against a mock API (run `npm run build` first) |
 
 ## Related repository
 

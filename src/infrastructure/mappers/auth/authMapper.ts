@@ -27,6 +27,7 @@ export function mapAuthResponse(response: unknown): AuthSession {
     ? response.data
     : response;
   const accessToken = data.accessToken ?? data.token;
+  const refreshToken = data.refreshToken;
   const user = isRecord(data.user)
     ? data.user
     : { id: data.userId, name: data.fullName, email: data.email };
@@ -34,6 +35,7 @@ export function mapAuthResponse(response: unknown): AuthSession {
   if (
     typeof accessToken !== "string" ||
     accessToken.length === 0 ||
+    (refreshToken !== undefined && (typeof refreshToken !== "string" || refreshToken.length === 0)) ||
     (typeof user.id !== "string" && typeof user.id !== "number") ||
     typeof user.name !== "string" ||
     typeof user.email !== "string"
@@ -52,6 +54,7 @@ export function mapAuthResponse(response: unknown): AuthSession {
 
   return {
     accessToken: dto.accessToken,
+    ...(typeof refreshToken === "string" ? { refreshToken } : {}),
     user: {
       ...dto.user,
       id: String(dto.user.id),

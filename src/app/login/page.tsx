@@ -1,31 +1,22 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { AuthShell } from "../components/AuthShell";
 import { LoginForm } from "./LoginForm";
 
-export default function LoginPage() {
+async function LoginFormWithDestination({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+  return <LoginForm next={next} />;
+}
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f5f2] px-6 py-12">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5 sm:p-10">
-        <Link
-          href="/"
-          className="text-sm font-semibold text-orange-700 hover:text-orange-800"
-        >
-          &larr; Back to MarketHub
-        </Link>
-
-        <div className="mt-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-700">
-            Welcome back
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
-            Sign in to your account
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Enter your email and password to continue to MarketHub.
-          </p>
-        </div>
-
-        <LoginForm />
-      </section>
-    </main>
+    <AuthShell eyebrow="Welcome back" title="Sign in to your account" description="Your next great find is just a sign-in away.">
+      <Suspense fallback={<p className="mt-8 text-sm text-slate-600">Loading sign in...</p>}>
+        <LoginFormWithDestination searchParams={searchParams} />
+      </Suspense>
+    </AuthShell>
   );
 }

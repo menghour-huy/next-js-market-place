@@ -1,4 +1,33 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getCurrentUser } from "@/infrastructure/auth/session";
+import { LogoutButton } from "./components/LogoutButton";
+
+async function AccountNavigation() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return (
+      <>
+        <Link href="/login" className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium hover:border-slate-300">
+          Sign in
+        </Link>
+        <Link href="/register" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800">
+          Join now
+        </Link>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Link href="/account" className="text-sm font-medium text-slate-700 hover:text-slate-900">
+        {user.name}
+      </Link>
+      <LogoutButton className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium hover:border-slate-300 disabled:opacity-60" />
+    </>
+  );
+}
 
 const featuredProducts = [
   {
@@ -52,12 +81,9 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link href="/login" className="hidden rounded-full border border-slate-200 px-4 py-2 text-sm font-medium hover:border-slate-300 md:inline-flex">
-              Sign in
-            </Link>
-            <button className="rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800">
-              Join now
-            </button>
+            <Suspense fallback={<span className="text-sm text-slate-500">Loading...</span>}>
+              <AccountNavigation />
+            </Suspense>
           </div>
         </nav>
       </header>
